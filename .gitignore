@@ -1,0 +1,6 @@
+/target/
+/runs/
+/replica/
+.DS_Store
+.env
+*.swp

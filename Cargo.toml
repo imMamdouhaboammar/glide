@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/glide-core",
+    "crates/glide-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Glide Contributors"]
+description = "Open-source, model-agnostic Rust voice-and-screen computer-use agent"
