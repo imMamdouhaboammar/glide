@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Config {
@@ -42,6 +42,15 @@ pub fn split_spec(spec: &str) -> (&str, &str) {
 }
 
 impl Config {
+    pub fn from_toml(toml_str: &str) -> Result<Self, toml::de::Error> {
+        toml::from_str(toml_str)
+    }
+
+    pub fn load_file(path: &Path) -> anyhow::Result<Self> {
+        let raw = std::fs::read_to_string(path)?;
+        Ok(Self::from_toml(&raw)?)
+    }
+
     pub fn api_key_env_for(&self, vendor: &str) -> &'static str {
         match vendor {
             "openai" | "openai-realtime" | "openai-decisions" => "OPENAI_API_KEY",

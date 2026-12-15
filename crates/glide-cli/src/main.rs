@@ -6,6 +6,7 @@ use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use futures_util::{SinkExt, StreamExt};
 use glide_core::audio::build_stt;
+use glide_core::ax::active_displays;
 use glide_core::capture::{Frame, FrameGate, FrameRing};
 use glide_core::commands::{LineOutcome, LineParser};
 use glide_core::config::Config;
@@ -63,6 +64,8 @@ enum Commands {
     },
     /// Benchmark FrameGate idle suppression and LineParser throughput.
     Bench,
+    /// List active macOS displays and bounds.
+    Displays,
     /// Start local WebSocket brain server for native menu-bar clients.
     Serve {
         #[arg(long, default_value = "127.0.0.1:8765")]
@@ -88,6 +91,7 @@ async fn main() -> Result<()> {
         } => cmd_run(text, voice_file, &stt, &provider, live, capture, &log).await,
         Commands::Replay { path } => cmd_replay(&path),
         Commands::Bench => cmd_bench(),
+        Commands::Displays => cmd_displays(),
         Commands::Serve { addr } => cmd_serve(&addr).await,
         Commands::Mcp => cmd_mcp().await,
     }
@@ -321,6 +325,26 @@ fn cmd_bench() -> Result<()> {
         (1000 - emitted) * 100 / 1000,
         ring.len()
     );
+    Ok(())
+}
+
+fn cmd_displays() -> Result<()> {
+    let displays = active_displays();
+    if displays.is_empty() {
+        println!("No active displays detected.");
+        return Ok(());
+    }
+    for d in displays {
+        println!(
+            "Display {} ({}x{} at {}, {}){}",
+            d.id,
+            d.width,
+            d.height,
+            d.x,
+            d.y,
+            if d.is_main { " [main]" } else { "" }
+        );
+    }
     Ok(())
 }
 
